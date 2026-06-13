@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>◊ì◊©◊ë◊ï◊®◊ì ◊ò◊ë◊ó - ◊¢◊ß◊ô◊ë◊î ◊©◊¢◊ï◊™ ◊¢◊ë◊ï◊ì◊î</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .time-display {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-enter {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-enter:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-exit {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-exit:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+        }
+
+        .btn-notes {
+            background: #2196F3;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-notes:hover {
+            background: #0b7dda;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .status.working {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .status.off {
+            background: #ffccbc;
+            color: #d84315;
+        }
+
+        .notes-section {
+            margin-top: 15px;
+        }
+
+        .notes-text {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .salary-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .salary-section h3 {
+            margin-bottom: 10px;
+        }
+
+        .salary-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .month-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 10px;
+            text-align: right;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .history-table th {
+            background: #f5f5f5;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .history-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover {
+            background: #da190b;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .month-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>üç≥ ◊ì◊©◊ë◊ï◊®◊ì ◊ò◊ë◊ó - ◊¢◊ß◊ô◊ë◊î ◊©◊¢◊ï◊™ ◊¢◊ë◊ï◊ì◊î</h1>
+            <p>◊î◊†◊™◊ï◊†◊ô◊ù ◊†◊©◊û◊®◊ô◊ù ◊ê◊ï◊ò◊ï◊û◊ò◊ô◊™ ◊¢◊ú ◊î◊û◊ó◊©◊ë ◊©◊ú◊ö</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- ◊õ◊†◊ô◊°◊î/◊ô◊¶◊ô◊ê◊î -->
+            <div class="card">
+                <h2>üìç ◊°◊ò◊ò◊ï◊° ◊†◊ï◊õ◊ó◊ï◊™</h2>
+                <div id="status" class="status off">◊ú◊ê ◊ë◊¢◊ë◊ï◊ì◊î</div>
+                <div style="text-align: center; margin: 15px 0; padding: 15px; background: #e8f5e9; border-radius: 5px;">
+                    <div style="font-size: 14px; color: #2e7d32; margin-bottom: 5px;">‚è≥ ◊ñ◊û◊ü ◊ë◊¢◊ë◊ï◊ì◊î</div>
+                    <div style="font-size: 40px; font-weight: bold; color: #4CAF50;" id="workingTime">00:00:00</div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-enter" onclick="clockIn()">üü¢ ◊†◊õ◊†◊°◊™◊ô</button>
+                    <button class="btn-exit" onclick="clockOut()">üî¥ ◊ô◊¶◊ê◊™◊ô</button>
+                </div>
+                <button class="btn-notes" onclick="showManualEdit()" style="width: 100%; margin-top: 10px;">‚úèÔ∏è ◊¢◊®◊ô◊õ◊î ◊ô◊ì◊†◊ô◊™</button>
+
+                <div id="manualEditSection" style="display: none; margin-top: 15px; padding: 15px; background: #f5f5f5; border-radius: 5px;">
+                    <h3 style="margin-bottom: 10px; color: #333;">◊¢◊®◊ô◊õ◊î ◊ô◊ì◊†◊ô◊™ ◊©◊ú ◊ñ◊û◊†◊ô◊ù</h3>
+                    <div style="margin-bottom: 10px;">
+                        <label for="manualClockIn">◊†◊õ◊†◊°◊™◊ô (HH:MM:SS):</label>
+                        <input type="text" id="manualClockIn" placeholder="12:30:45" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;">
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <label for="manualClockOut">◊ô◊¶◊ê◊™◊ô (HH:MM:SS):</label>
+                        <input type="text" id="manualClockOut" placeholder="18:45:30" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px;">
+                    </div>
+                    <button class="btn-notes" onclick="saveManualEdit()" style="width: 100%; margin-top: 10px;">üíæ ◊©◊û◊ï◊® ◊©◊ô◊†◊ï◊ô◊ô◊ù</button>
+                    <button class="btn-notes" onclick="cancelManualEdit()" style="width: 100%; margin-top: 10px; background: #999;">‚ùå ◊ë◊ô◊ò◊ï◊ú</button>
+                </div>
+
+                <div class="notes-section">
+                    <label for="dailyNotes">◊î◊¢◊®◊ï◊™ ◊ú◊ô◊ï◊ù:</label>
+                    <textarea class="notes-text" id="dailyNotes" placeholder="◊î◊¢◊®◊ï◊™ ◊¢◊ú ◊î◊ô◊ï◊ù..."></textarea>
+                    <button class="btn-notes" onclick="saveNotes()" style="width: 100%; margin-top: 10px;">üíæ ◊©◊û◊ï◊® ◊î◊¢◊®◊ï◊™</button>
+                </div>
+            </div>
+
+            <!-- ◊°◊ô◊õ◊ï◊ù ◊ô◊ï◊û◊ô -->
+            <div class="card">
+                <h2>üìä ◊°◊ô◊õ◊ï◊ù ◊ô◊ï◊û◊ô</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">◊©◊¢◊ï◊™ ◊î◊ô◊ï◊ù</div>
+                        <div class="stat-value" id="todayHours">0.0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">◊©◊¢◊ï◊™ ◊ê◊™◊û◊ï◊ú</div>
+                        <div class="stat-value" id="yesterdayHours">0.0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">◊î◊§◊®◊©</div>
+                        <div class="stat-value" id="difference">0.0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">◊û◊©◊õ◊ï◊®◊™ ◊î◊ô◊ï◊ù</div>
+                        <div class="stat-value" id="dailySalary">‚Ç™0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ◊í◊®◊£ ◊î◊ô◊ï◊ù ◊ú◊¢◊ï◊û◊™ ◊ê◊™◊û◊ï◊ú -->
+        <div class="card full-width">
+            <h2>üìà ◊î◊©◊ï◊ï◊ê◊î: ◊î◊ô◊ï◊ù ◊ú◊¢◊ï◊û◊™ ◊ê◊™◊û◊ï◊ú</h2>
+            <div class="chart-container">
+                <canvas id="dailyComparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- ◊í◊®◊£ ◊©◊ë◊ï◊¢◊ô -->
+        <div class="main-grid">
+            <div class="card">
+                <h2>üìÖ ◊í◊®◊£ ◊©◊ë◊ï◊¢◊ô (◊î◊©◊ë◊ï◊¢)</h2>
+                <div class="chart-container">
+                    <canvas id="weeklyCurrentChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>üìÖ ◊í◊®◊£ ◊©◊ë◊ï◊¢◊ô (◊©◊ë◊ï◊¢ ◊ß◊ï◊ì◊ù)</h2>
+                <div class="chart-container">
+                    <canvas id="weeklyPreviousChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ◊°◊ô◊õ◊ï◊ù ◊ó◊ï◊ì◊©◊ô ◊ï◊û◊©◊õ◊ï◊®◊î -->
+        <div class="main-grid">
+            <div class="card">
+                <h2>üìÖ ◊°◊ô◊õ◊ï◊ù ◊ó◊ï◊ì◊©◊ô</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">◊©◊¢◊ï◊™ ◊ë◊ó◊ï◊ì◊©</div>
+                        <div class="stat-value" id="monthlyHours">0.0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">◊ô◊û◊ô ◊¢◊ë◊ï◊ì◊î</div>
+                        <div class="stat-value" id="workDays">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">◊û◊û◊ï◊¶◊¢ ◊ú◊ô◊ï◊ù</div>
+                        <div class="stat-value" id="avgPerDay">0.0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">◊û◊©◊õ◊ï◊®◊™ ◊ó◊ï◊ì◊©◊ô◊™</div>
+                        <div class="stat-value" id="monthlySalary">‚Ç™0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card salary-section">
+                <h3>üí∞ ◊ó◊ô◊©◊ï◊ë ◊û◊©◊õ◊ï◊®◊î</h3>
+                <p>◊û◊©◊õ◊ï◊®◊î ◊†◊ò◊ï ◊ó◊ï◊ì◊©◊ô◊™: 7,000 ‚Ç™</p>
+                <div class="salary-value" id="hourlyRate">‚Ç™0/◊©◊¢◊î</div>
+                <p style="font-size: 12px; margin-top: 10px;">◊û◊ó◊ï◊©◊ë ◊ú◊§◊ô ◊©◊¢◊ï◊™ ◊ë◊ó◊ï◊ì◊©</p>
+            </div>
+        </div>
+
+        <!-- ◊î◊ô◊°◊ò◊ï◊®◊ô◊ô◊™ ◊†◊õ◊†◊°◊ï◊™ ◊ï◊ô◊¶◊ô◊ê◊ï◊™ -->
+        <div class="card full-width">
+            <h2>üìã ◊î◊ô◊°◊ò◊ï◊®◊ô◊î</h2>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>◊™◊ê◊®◊ô◊ö</th>
+                        <th>◊†◊õ◊†◊°◊™◊ô</th>
+                        <th>◊ô◊¶◊ê◊™◊ô</th>
+                        <th>◊©◊¢◊ï◊™</th>
+                        <th>◊§◊¢◊ï◊ú◊î</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const MONTHLY_SALARY = 7000; // ◊û◊©◊õ◊ï◊®◊î ◊†◊ò◊ï ◊ó◊ï◊ì◊©◊ô◊™
+
+        // ◊ò◊¢◊ô◊†◊™ ◊†◊™◊ï◊†◊ô◊ù
+        function loadData() {
+            const data = JSON.parse(localStorage.getItem('tabahData')) || {
+                entries: [],
+                notes: {}
+            };
+            return data;
+        }
+
+        // ◊©◊û◊ô◊®◊™ ◊†◊™◊ï◊†◊ô◊ù
+        function saveData(data) {
+            localStorage.setItem('tabahData', JSON.stringify(data));
+        }
+
+        // ◊†◊õ◊†◊ô◊°◊î ◊ú◊¢◊ë◊ï◊ì◊î
+        function clockIn() {
+            const data = loadData();
+            const today = new Date().toISOString().split('T')[0];
+
+            // ◊ë◊ì◊ï◊ß ◊ê◊ù ◊ô◊© session ◊§◊™◊ï◊ó
+            const openSession = data.entries.find(e => e.date === today && !e.clockOut);
+
+            if (openSession) {
+                alert('◊ê◊™◊î ◊õ◊ë◊® ◊ë◊¢◊ë◊ï◊ì◊î! ◊°◊í◊ï◊® ◊ê◊™ ◊î-session ◊î◊†◊ï◊õ◊ó◊ô◊™ ◊¢◊ù "◊ô◊¶◊ê◊™◊ô".');
+                return;
+            }
+
+            data.entries.push({
+                date: today,
+                clockIn: new Date().toLocaleTimeString('he-IL'),
+                clockOut: null
+            });
+
+            saveData(data);
+            updateUI();
+        }
+
+        // ◊ô◊¶◊ô◊ê◊î ◊û◊¢◊ë◊ï◊ì◊î
+        function clockOut() {
+            const data = loadData();
+            const today = new Date().toISOString().split('T')[0];
+
+            const openSession = data.entries.find(e => e.date === today && !e.clockOut);
+
+            if (!openSession) {
+                alert('◊ê◊ô◊ü session ◊§◊™◊ï◊ó! ◊ú◊ó◊• ◊¢◊ú "◊†◊õ◊†◊°◊™◊ô" ◊™◊ó◊ô◊ú◊î.');
+                return;
+            }
+
+            openSession.clockOut = new Date().toLocaleTimeString('he-IL');
+            saveData(data);
+            updateUI();
+        }
+
+        // ◊©◊û◊ô◊®◊™ ◊î◊¢◊®◊ï◊™
+        function saveNotes() {
+            const data = loadData();
+            const today = new Date().toISOString().split('T')[0];
+            const notes = document.getElementById('dailyNotes').value;
+
+            data.notes[today] = notes;
+            saveData(data);
+            alert('◊î◊¢◊®◊ï◊™ ◊†◊©◊û◊®◊ï! ‚úÖ');
+        }
+
+        // ◊î◊¶◊í◊™ ◊¢◊®◊ô◊õ◊î ◊ô◊ì◊†◊ô◊™
+        function showManualEdit() {
+            const data = loadData();
+            const today = new Date().toISOString().split('T')[0];
+            const openSession = data.entries.find(e => e.date === today && !e.clockOut);
+
+            if (!openSession) {
+                alert('◊ê◊ô◊ü session ◊§◊™◊ï◊ó ◊î◊ô◊ï◊ù!');
+                return;
+            }
+
+            document.getElementById('manualClockIn').value = openSession.clockIn || '';
+            document.getElementById('manualClockOut').value = openSession.clockOut || '';
+            document.getElementById('manualEditSection').style.display = 'block';
+        }
+
+        // ◊©◊û◊ô◊®◊™ ◊¢◊®◊ô◊õ◊î ◊ô◊ì◊†◊ô◊™
+        function saveManualEdit() {
+            const data = loadData();
+            const today = new Date().toISOString().split('T')[0];
+            const clockIn = document.getElementById('manualClockIn').value.trim();
+            const clockOut = document.getElementById('manualClockOut').value.trim();
+
+            if (!clockIn) {
+                alert('◊î◊õ◊†◊° ◊©◊¢◊™ ◊õ◊†◊ô◊°◊î!');
+                return;
+            }
+
+            // ◊ë◊ì◊ï◊ß ◊™◊¶◊ï◊®◊î ◊©◊ú ◊î◊©◊¢◊î
+            if (!/^\d{1,2}:\d{2}(:\d{2})?$/.test(clockIn)) {
+                alert('◊™◊¶◊ï◊®◊î ◊ú◊ê ◊†◊õ◊ï◊†◊î! ◊î◊©◊™◊û◊© ◊ë◊§◊ï◊®◊û◊ò HH:MM ◊ê◊ï HH:MM:SS');
+                return;
+            }
+
+            if (clockOut && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(clockOut)) {
+                alert('◊™◊¶◊ï◊®◊î ◊ú◊ê ◊†◊õ◊ï◊†◊î! ◊î◊©◊™◊û◊© ◊ë◊§◊ï◊®◊û◊ò HH:MM ◊ê◊ï HH:MM:SS');
+                return;
+            }
+
+            const openSession = data.entries.find(e => e.date === today && !e.clockOut);
+            if (openSession) {
+                openSession.clockIn = clockIn;
+                openSession.clockOut = clockOut || null;
+            }
+
+            saveData(data);
+            document.getElementById('manualEditSection').style.display = 'none';
+            alert('◊î◊ñ◊û◊†◊ô◊ù ◊†◊©◊û◊®◊ï! ‚úÖ');
+            updateUI();
+        }
+
+        // ◊ë◊ô◊ò◊ï◊ú ◊¢◊®◊ô◊õ◊î ◊ô◊ì◊†◊ô◊™
+        function cancelManualEdit() {
+            document.getElementById('manualEditSection').style.display = 'none';
+        }
+
+        // ◊¢◊ì◊õ◊ï◊ü ◊û◊û◊©◊ß ◊î◊û◊©◊™◊û◊©
+        function updateUI() {
+            const data = loadData();
+            const today = new Date().toISOString().split('T')[0];
+
+            // ◊¢◊ì◊õ◊ü ◊°◊ò◊ò◊ï◊° ◊ï◊†◊™◊ï◊†◊ô◊ù ◊ô◊ï◊û◊ô◊ô◊ù
+            const todayEntry = data.entries.find(e => e.date === today);
+            const statusEl = document.getElementById('status');
+
+            if (todayEntry && todayEntry.clockIn && !todayEntry.clockOut) {
+                statusEl.textContent = '‚úÖ ◊ë◊¢◊ë◊ï◊ì◊î';
+                statusEl.className = 'status working';
+            } else {
+                statusEl.textContent = '‚ùå ◊ú◊ê ◊ë◊¢◊ë◊ï◊ì◊î';
+                statusEl.className = 'status off';
+            }
+
+            // ◊¢◊ì◊õ◊ü ◊î◊¢◊®◊ï◊™
+            document.getElementById('dailyNotes').value = data.notes[today] || '';
+
+            // ◊¢◊ì◊õ◊ü ◊°◊ô◊õ◊ï◊ù ◊ô◊ï◊û◊ô
+            updateDailySummary(data);
+
+            // ◊¢◊ì◊õ◊ü ◊í◊®◊§◊ô◊ù
+            updateCharts(data);
+
+            // ◊¢◊ì◊õ◊ü ◊î◊ô◊°◊ò◊ï◊®◊ô◊î
+            updateHistory(data);
+
+            // ◊¢◊ì◊õ◊ü ◊ñ◊û◊ü ◊ó◊ô
+            updateLiveTime();
+        }
+
+        // ◊ó◊ô◊©◊ï◊ë ◊©◊¢◊ï◊™ ◊ë◊ô◊ü ◊©◊™◊ô ◊©◊¢◊ï◊™
+        function calculateHours(clockInStr, clockOutStr) {
+            if (!clockInStr || !clockOutStr) return 0;
+
+            const timeToMinutes = (timeStr) => {
+                const parts = timeStr.split(':');
+                return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+            };
+
+            const inMin = timeToMinutes(clockInStr);
+            const outMin = timeToMinutes(clockOutStr);
+
+            let diff = outMin - inMin;
+            if (diff < 0) diff += 24 * 60; // ◊ê◊ù ◊î◊ï◊ê ◊¢◊ë◊® ◊ú◊ê◊ó◊®◊ô ◊ó◊¶◊ï◊™
+
+            return diff / 60;
+        }
+
+        // ◊¢◊ì◊õ◊ï◊ü ◊°◊ô◊õ◊ï◊ù ◊ô◊ï◊û◊ô
+        function updateDailySummary(data) {
+            const today = new Date().toISOString().split('T')[0];
+            const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+            const todayEntry = data.entries.find(e => e.date === today);
+            const yesterdayEntry = data.entries.find(e => e.date === yesterday);
+
+            const todayHours = todayEntry && todayEntry.clockOut
+                ? calculateHours(todayEntry.clockIn, todayEntry.clockOut)
+                : 0;
+
+            const yesterdayHours = yesterdayEntry && yesterdayEntry.clockOut
+                ? calculateHours(yesterdayEntry.clockIn, yesterdayEntry.clockOut)
+                : 0;
+
+            const difference = todayHours - yesterdayHours;
+
+            document.getElementById('todayHours').textContent = todayHours.toFixed(1);
+            document.getElementById('yesterdayHours').textContent = yesterdayHours.toFixed(1);
+            document.getElementById('difference').textContent =
+                (difference >= 0 ? '+' : '') + difference.toFixed(1);
+
+            const dailySalary = (todayHours * MONTHLY_SALARY) / 30;
+            document.getElementById('dailySalary').textContent = '‚Ç™' + Math.round(dailySalary);
+
+            // ◊°◊ô◊õ◊ï◊ù ◊ó◊ï◊ì◊©◊ô
+            const currentMonth = today.substring(0, 7); // YYYY-MM
+            const monthEntries = data.entries.filter(e => e.date.startsWith(currentMonth) && e.clockOut);
+
+            let monthlyHours = 0;
+            monthEntries.forEach(e => {
+                monthlyHours += calculateHours(e.clockIn, e.clockOut);
+            });
+
+            document.getElementById('monthlyHours').textContent = monthlyHours.toFixed(1);
+            document.getElementById('workDays').textContent = monthEntries.length;
+            document.getElementById('avgPerDay').textContent =
+                (monthlyHours / (monthEntries.length || 1)).toFixed(1);
+
+            const hourlyRate = MONTHLY_SALARY / (monthlyHours || 1);
+            document.getElementById('hourlyRate').textContent = '‚Ç™' + hourlyRate.toFixed(0) + '/◊©◊¢◊î';
+            document.getElementById('monthlySalary').textContent = '‚Ç™' + MONTHLY_SALARY.toLocaleString('he-IL');
+        }
+
+        // ◊¢◊ì◊õ◊ï◊ü ◊ñ◊û◊ü ◊ó◊ô
+        function updateLiveTime() {
+            const data = loadData();
+            const today = new Date().toISOString().split('T')[0];
+            const todaySessions = data.entries.filter(e => e.date === today);
+            const openSession = todaySessions.find(s => !s.clockOut);
+
+            if (!openSession) {
+                document.getElementById('workingTime').textContent = '00:00:00';
+                return;
+            }
+
+            const now = new Date();
+            const clockInTime = openSession.clockIn.split(':');
+            const clockInDate = new Date();
+            clockInDate.setHours(parseInt(clockInTime[0]), parseInt(clockInTime[1]), parseInt(clockInTime[2]) || 0);
+
+            const totalWorkSeconds = Math.floor((now - clockInDate) / 1000);
+
+            // ◊™◊¶◊ï◊í◊î ◊©◊ú ◊î◊ò◊ô◊ô◊û◊®
+            const workHours = Math.floor(totalWorkSeconds / 3600);
+            const workMinutes = Math.floor((totalWorkSeconds % 3600) / 60);
+            const workSecs = Math.floor(totalWorkSeconds % 60);
+
+            document.getElementById('workingTime').textContent =
+                `${String(workHours).padStart(2, '0')}:${String(workMinutes).padStart(2, '0')}:${String(workSecs).padStart(2, '0')}`;
+
+            const workDuration = totalWorkSeconds / 3600;
+            document.getElementById('todayHours').textContent = workDuration.toFixed(1);
+
+            const dailySalary = (workDuration * MONTHLY_SALARY) / 30;
+            document.getElementById('dailySalary').textContent = '‚Ç™' + Math.round(dailySalary);
+        }
+
+        // ◊¢◊ì◊õ◊ï◊ü ◊í◊®◊§◊ô◊ù
+        function updateCharts(data) {
+            const today = new Date();
+            const days = [];
+            const hoursToday = [];
+            const hoursPrevious = [];
+
+            // 7 ◊ô◊û◊ô◊ù ◊ê◊ó◊ï◊®◊î
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayName = date.toLocaleDateString('he-IL', { weekday: 'short' });
+                days.unshift(dayName);
+
+                const entry = data.entries.find(e => e.date === dateStr && e.clockOut);
+                const hours = entry ? calculateHours(entry.clockIn, entry.clockOut) : 0;
+                hoursToday.unshift(hours);
+
+                const prevDate = new Date(date);
+                prevDate.setDate(prevDate.getDate() - 7);
+                const prevDateStr = prevDate.toISOString().split('T')[0];
+                const prevEntry = data.entries.find(e => e.date === prevDateStr && e.clockOut);
+                const prevHours = prevEntry ? calculateHours(prevEntry.clockIn, prevEntry.clockOut) : 0;
+                hoursPrevious.unshift(prevHours);
+            }
+
+            // ◊í◊®◊£ ◊î◊ô◊ï◊ù ◊ú◊¢◊ï◊û◊™ ◊ê◊™◊û◊ï◊ú
+            const ctx1 = document.getElementById('dailyComparisonChart').getContext('2d');
+            window.dailyChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['◊ê◊™◊û◊ï◊ú', '◊î◊ô◊ï◊ù'],
+                    datasets: [{
+                        label: '◊©◊¢◊ï◊™ ◊¢◊ë◊ï◊ì◊î',
+                        data: [hoursToday[hoursToday.length - 2] || 0, hoursToday[hoursToday.length - 1] || 0],
+                        backgroundColor: ['#4CAF50', '#2196F3']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { font: { size: 14 } } } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // ◊í◊®◊£ ◊©◊ë◊ï◊¢◊ô ◊î◊©◊ë◊ï◊¢
+            const ctx2 = document.getElementById('weeklyCurrentChart').getContext('2d');
+            window.weeklyCurrentChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [{
+                        label: '◊©◊¢◊ï◊™ ◊¢◊ë◊ï◊ì◊î',
+                        data: hoursToday,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { font: { size: 14 } } } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // ◊í◊®◊£ ◊©◊ë◊ï◊¢◊ô ◊©◊ë◊ï◊¢ ◊ß◊ï◊ì◊ù
+            const ctx3 = document.getElementById('weeklyPreviousChart').getContext('2d');
+            window.weeklyPreviousChart = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [{
+                        label: '◊©◊¢◊ï◊™ ◊¢◊ë◊ï◊ì◊î',
+                        data: hoursPrevious,
+                        borderColor: '#764ba2',
+                        backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { font: { size: 14 } } } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // ◊¢◊ì◊õ◊ï◊ü ◊î◊ô◊°◊ò◊ï◊®◊ô◊î
+        function updateHistory(data) {
+            const tbody = document.getElementById('historyTable');
+            tbody.innerHTML = '';
+
+            const sortedEntries = [...data.entries].reverse();
+
+            sortedEntries.forEach((entry, index) => {
+                const hours = entry.clockOut
+                    ? calculateHours(entry.clockIn, entry.clockOut)
+                    : '-';
+
+                // ◊û◊¶◊ê ◊ê◊™ ◊î◊ê◊ô◊†◊ì◊ß◊° ◊î◊ê◊û◊ô◊™◊ô ◊ëarr ◊î◊û◊ß◊ï◊®◊ô
+                const realIndex = data.entries.indexOf(entry);
+
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${entry.date}</td>
+                    <td>${entry.clockIn || '-'}</td>
+                    <td>${entry.clockOut || '-'}</td>
+                    <td>${typeof hours === 'number' ? hours.toFixed(1) : hours}</td>
+                    <td><button class="delete-btn" onclick="deleteEntry(${realIndex})">◊û◊ó◊ß</button></td>
+                `;
+            });
+        }
+
+        // ◊û◊ó◊ß ◊®◊©◊ï◊û◊î
+        function deleteEntry(index) {
+            const data = loadData();
+            const entry = data.entries[index];
+            if (confirm('◊î◊ê◊ù ◊ê◊™◊î ◊ë◊ò◊ï◊ó ◊©◊ë◊®◊¶◊ï◊†◊ö ◊ú◊û◊ó◊ï◊ß ◊ê◊™ ◊î◊®◊©◊ï◊û◊î ◊©◊ú ' + entry.date + ' (' + entry.clockIn + ')?')) {
+                data.entries.splice(index, 1);
+                saveData(data);
+                updateUI();
+            }
+        }
+
+        // ◊¢◊ì◊õ◊ü ◊ò◊ô◊ô◊û◊® ◊õ◊ú ◊©◊†◊ô◊ô◊î
+        setInterval(updateLiveTime, 1000);
+
+        // ◊¢◊ì◊õ◊ü ◊î◊û◊û◊©◊ß ◊õ◊ú ◊ì◊ß◊î
+        setInterval(updateUI, 60000);
+
+        // ◊ò◊¢◊ô◊†◊î ◊®◊ê◊©◊ï◊†◊ô◊™
+        updateUI();
+    </script>
+</body>
+</html>
